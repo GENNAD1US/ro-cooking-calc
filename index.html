@@ -15,6 +15,10 @@
       --done-text: #217346;
       --need-bg: #fff1e5;
       --need-text: #b85b14;
+      --fish-bg: #e6f4ff;
+      --fish-text: #155e96;
+      --gather-bg: #e7f6ec;
+      --gather-text: #1e6b3f;
       --text: #243028;
       --muted: #66756b;
     }
@@ -89,7 +93,7 @@
       margin-bottom: 10px;
     }
     input[type="number"] {
-      width: 68px;
+      width: 66px;
       text-align: center;
     }
 
@@ -137,7 +141,7 @@
     .recipe-row.has-qty { background: #f6f8ff; }
 
     .item-name { font-weight: 600; font-size: 0.95rem; }
-    .item-meta { font-size: 0.79rem; color: var(--muted); margin-top: 2px; }
+    .item-meta { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
 
     .badge {
       display: inline-block;
@@ -150,8 +154,8 @@
       margin-right: 4px;
     }
     .badge.Cooking { background: #fff1e6; color: #b85d19; }
-    .badge.Fishing { background: #e6f4ff; color: #1b6ca8; }
-    .badge.Gathering { background: #e7f6ec; color: #257347; }
+    .badge.Fishing { background: var(--fish-bg); color: var(--fish-text); }
+    .badge.Gathering { background: var(--gather-bg); color: var(--gather-text); }
     .badge.Batch { background: #f3e8ff; color: #7c3aed; }
 
     .stepper {
@@ -219,7 +223,7 @@
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 10px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
     .stat-box {
       background: #f8faf6;
@@ -230,6 +234,14 @@
     }
     .stat-label { font-size: 0.74rem; color: var(--muted); }
     .stat-value { font-size: 1.25rem; font-weight: 700; margin-top: 2px; color: var(--primary-dark); }
+    .stat-sub { font-size: 0.73rem; color: var(--muted); margin-top: 2px; }
+
+    .rule-note {
+      font-size: 0.8rem;
+      color: var(--muted);
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+    }
 
     table {
       width: 100%;
@@ -252,29 +264,28 @@
 
     .need-pill {
       display: inline-block;
-      min-width: 46px;
+      min-width: 50px;
       text-align: center;
-      padding: 3px 8px;
+      padding: 4px 9px;
       border-radius: 8px;
       font-weight: 700;
+      white-space: nowrap;
       background: var(--need-bg);
       color: var(--need-text);
+    }
+    .need-pill.Fishing {
+      background: var(--fish-bg);
+      color: var(--fish-text);
+    }
+    .need-pill.Gathering {
+      background: var(--gather-bg);
+      color: var(--gather-text);
     }
     .need-pill.done {
       background: var(--done-bg);
       color: var(--done-text);
     }
 
-    .settings-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      font-size: 0.84rem;
-      color: var(--muted);
-      padding-top: 10px;
-      border-top: 1px dashed var(--border);
-    }
     .empty {
       color: var(--muted);
       font-size: 0.89rem;
@@ -286,7 +297,7 @@
   <div class="container">
     <header>
       <h1>RO: The New World — Life Jobs Calculator</h1>
-      <p>Select the food or tonics you want to craft, enter what you already own, and see your exact materials & Energy.</p>
+      <p>Select the food or tonics you want to craft, enter what you already own, and see exactly how many times to Gather or Fish.</p>
     </header>
 
     <div class="grid">
@@ -327,20 +338,22 @@
             <div class="stat-box">
               <div class="stat-label">Crafting Energy</div>
               <div class="stat-value" id="craftEnergyVal">0</div>
+              <div class="stat-sub">Final dishes</div>
             </div>
             <div class="stat-box">
               <div class="stat-label">Gather / Fish</div>
               <div class="stat-value" id="gatherEnergyVal">0</div>
+              <div class="stat-sub" id="totalAttemptsVal">0 attempts</div>
             </div>
             <div class="stat-box">
               <div class="stat-label">Total Energy</div>
               <div class="stat-value" id="totalEnergyVal">0</div>
+              <div class="stat-sub">Combined</div>
             </div>
           </div>
 
-          <div class="settings-row">
-            <label for="yieldInput">Avg raw items per 10-Energy gather/fish:</label>
-            <input type="number" id="yieldInput" min="0.5" step="0.5" value="1" />
+          <div class="rule-note">
+            Every Fishing or Gathering attempt costs <strong>10 Energy</strong> and yields <strong>5 items</strong>.
           </div>
         </section>
 
@@ -350,7 +363,7 @@
         </section>
 
         <section class="card">
-          <h2>4. Raw Materials (Fish / Gather)</h2>
+          <h2>4. Raw Materials (Times to Fish / Gather)</h2>
           <div id="rawMaterials"></div>
         </section>
       </div>
@@ -359,19 +372,12 @@
 
   <script>
     /* ============================================================
+       GAME CONSTANTS
+       ============================================================ */
+    const YIELD_PER_ATTEMPT = 5;
+
+    /* ============================================================
        RECIPE DATABASE — Add future Lv.30+ recipes & materials here!
-       Template for a new final recipe:
-         my_new_dish: {
-           name: "My New Dish",
-           job: "Cooking",         // "Cooking" or "Alchemy"
-           category: "Food",       // "Tonic", "Food", or "Recovery"
-           level: 30,
-           effect: "ATK +100 for 30 min",
-           energy: 1,
-           output: 1,              // items produced per craft
-           craftableFinal: true,
-           ingredients: { grilled_squid: 2, grape_juice: 2 }
-         },
        ============================================================ */
     const ITEMS = {
       // ==================== ALCHEMY TONICS ====================
@@ -718,12 +724,6 @@
        APP STATE (Saved locally per user's browser)
        ============================================================ */
     const STORAGE_KEY = "ro_tnw_calc_v2";
-    const defaultState = {
-      queue: {},
-      owned: {},
-      yieldPerAction: 1
-    };
-
     let state = loadState();
     let activeCategory = "All";
     let currentLayoutKey = "";
@@ -732,14 +732,21 @@
     function loadState() {
       try {
         const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-        return saved ? { ...defaultState, ...saved } : { queue: {}, owned: {}, yieldPerAction: 1 };
+        return {
+          queue: (saved && saved.queue) || {},
+          owned: (saved && saved.owned) || {}
+        };
       } catch {
-        return { queue: {}, owned: {}, yieldPerAction: 1 };
+        return { queue: {}, owned: {} };
       }
     }
 
     function saveState() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function getActionVerb(job) {
+      return job === "Fishing" ? "Fish" : "Gather";
     }
 
     /* ============================================================
@@ -774,14 +781,13 @@
     function calculateAll() {
       const gross = {};
       const net = {};
-      const craftsByItem = {};
       let craftEnergy = 0;
 
       const queuedFinals = [];
       const intermediateSet = new Set();
       const rawSet = new Set();
 
-      // 1. Process root queued recipes
+      // 1. Root queued recipes
       for (const [id, rawQty] of Object.entries(state.queue)) {
         const qty = Math.max(0, Number(rawQty) || 0);
         const item = ITEMS[id];
@@ -792,7 +798,6 @@
         const produced = crafts * output;
 
         queuedFinals.push({ id, qty, crafts, produced });
-        craftsByItem[id] = crafts;
         craftEnergy += crafts * (item.energy || 0);
 
         collectDescendants(id, intermediateSet, rawSet);
@@ -804,7 +809,7 @@
         }
       }
 
-      // 2. Process intermediates from highest tier downward
+      // 2. Intermediates from highest tier downward
       const intermediates = [...intermediateSet].sort((a, b) => getItemDepth(b) - getItemDepth(a));
       for (const id of intermediates) {
         const item = ITEMS[id];
@@ -816,7 +821,6 @@
         if (stillNeed > 0 && item.ingredients) {
           const output = item.output || 1;
           const crafts = Math.ceil(stillNeed / output);
-          craftsByItem[id] = crafts;
           craftEnergy += crafts * (item.energy || 0);
           for (const [subId, subQty] of Object.entries(item.ingredients)) {
             gross[subId] = (gross[subId] || 0) + crafts * subQty;
@@ -824,15 +828,15 @@
         }
       }
 
-      // 3. Process raw materials
+      // 3. Raw materials (5 items per attempt, 10 Energy each)
       const raws = [...rawSet].sort((a, b) => {
         const jobCmp = ITEMS[a].job.localeCompare(ITEMS[b].job);
         return jobCmp !== 0 ? jobCmp : ITEMS[a].level - ITEMS[b].level;
       });
 
-      const yieldVal = Math.max(0.1, Number(state.yieldPerAction) || 1);
       const rawStats = {};
       let gatherEnergy = 0;
+      let totalAttempts = 0;
 
       for (const id of raws) {
         const needed = gross[id] || 0;
@@ -840,10 +844,13 @@
         const stillNeed = Math.max(0, needed - have);
         net[id] = stillNeed;
 
-        const actions = stillNeed > 0 ? Math.ceil(stillNeed / yieldVal) : 0;
-        const energy = actions * (ITEMS[id].energy || 0);
+        const attempts = stillNeed > 0 ? Math.ceil(stillNeed / YIELD_PER_ATTEMPT) : 0;
+        const yields = attempts * YIELD_PER_ATTEMPT;
+        const energy = attempts * (ITEMS[id].energy || 10);
+
         gatherEnergy += energy;
-        rawStats[id] = { actions, energy };
+        totalAttempts += attempts;
+        rawStats[id] = { attempts, yields, energy };
       }
 
       return {
@@ -852,10 +859,10 @@
         raws,
         gross,
         net,
-        craftsByItem,
         rawStats,
         craftEnergy,
         gatherEnergy,
+        totalAttempts,
         totalEnergy: craftEnergy + gatherEnergy
       };
     }
@@ -1007,8 +1014,8 @@
               <input type="number" min="0" value="${owned}" data-owned="${id}" aria-label="${item.name} in bag" />
             </td>
             <td class="num">
-              <span class="need-pill" id="net-${id}">0</span>
-              ${isRaw ? `<div class="item-meta" id="en-${id}">0 Energy</div>` : ""}
+              <span class="need-pill ${isRaw ? item.job : ""}" id="net-${id}">0</span>
+              ${isRaw ? `<div class="item-meta" id="en-${id}"></div>` : ""}
             </td>
           </tr>
         `;
@@ -1021,7 +1028,7 @@
               <th>Material</th>
               <th class="num">Need</th>
               <th class="num">In Bag</th>
-              <th class="num">${isRaw ? "Farm" : "Craft"}</th>
+              <th class="num">${isRaw ? "Times (5/try)" : "Craft"}</th>
             </tr>
           </thead>
           <tbody>${rows}</tbody>
@@ -1053,9 +1060,12 @@
 
       document.getElementById("craftEnergyVal").textContent = res.craftEnergy.toLocaleString();
       document.getElementById("gatherEnergyVal").textContent = res.gatherEnergy.toLocaleString();
+      document.getElementById("totalAttemptsVal").textContent =
+        `${res.totalAttempts.toLocaleString()} attempt${res.totalAttempts === 1 ? "" : "s"}`;
       document.getElementById("totalEnergyVal").textContent = res.totalEnergy.toLocaleString();
 
-      for (const id of [...res.intermediates, ...res.raws]) {
+      // Update Intermediate rows
+      for (const id of res.intermediates) {
         const grossEl = document.getElementById(`gross-${id}`);
         const netEl = document.getElementById(`net-${id}`);
         if (!grossEl || !netEl) continue;
@@ -1065,10 +1075,30 @@
         grossEl.textContent = g.toLocaleString();
         netEl.textContent = n === 0 ? "Done" : n.toLocaleString();
         netEl.classList.toggle("done", n === 0);
+      }
 
+      // Update Raw Material rows (with exact Fish/Gather times)
+      for (const id of res.raws) {
+        const grossEl = document.getElementById(`gross-${id}`);
+        const netEl = document.getElementById(`net-${id}`);
         const enEl = document.getElementById(`en-${id}`);
-        if (enEl && res.rawStats[id]) {
-          enEl.textContent = `${res.rawStats[id].energy.toLocaleString()} Energy`;
+        if (!grossEl || !netEl || !enEl) continue;
+
+        const g = res.gross[id] || 0;
+        const n = res.net[id] || 0;
+        const st = res.rawStats[id];
+        const verb = getActionVerb(ITEMS[id].job);
+
+        grossEl.textContent = g.toLocaleString();
+
+        if (n === 0) {
+          netEl.textContent = "Done";
+          netEl.classList.add("done");
+          enEl.textContent = "0 Energy";
+        } else {
+          netEl.textContent = `${verb} ${st.attempts.toLocaleString()}×`;
+          netEl.classList.remove("done");
+          enEl.textContent = `Need ${n.toLocaleString()} · ${st.energy.toLocaleString()} Energy`;
         }
       }
     }
@@ -1084,14 +1114,6 @@
       activeCategory = btn.dataset.cat;
       document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b === btn));
       renderRecipeList();
-    });
-
-    const yieldInput = document.getElementById("yieldInput");
-    yieldInput.value = state.yieldPerAction;
-    yieldInput.addEventListener("input", () => {
-      state.yieldPerAction = Math.max(0.1, parseFloat(yieldInput.value) || 1);
-      saveState();
-      renderResults();
     });
 
     document.getElementById("clearQueueBtn").addEventListener("click", () => {
@@ -1128,14 +1150,21 @@
 
       const needRaw = lastResult.raws.filter(id => (lastResult.net[id] || 0) > 0);
       if (needRaw.length > 0) {
-        lines.push("\nFarm Raw Materials:");
+        lines.push("\nGather / Fish (5 items per attempt):");
         for (const id of needRaw) {
           const st = lastResult.rawStats[id];
-          lines.push(`- ${lastResult.net[id]}x ${ITEMS[id].name} (${ITEMS[id].job}, ~${st.energy} Energy)`);
+          const verb = getActionVerb(ITEMS[id].job);
+          lines.push(
+            `- ${ITEMS[id].name}: ${verb} ${st.attempts} time${st.attempts === 1 ? "" : "s"} ` +
+            `(need ${lastResult.net[id]}, gets ${st.yields} · ${st.energy} Energy)`
+          );
         }
       }
 
-      lines.push(`\nTotal Energy: ${lastResult.totalEnergy.toLocaleString()}`);
+      lines.push(
+        `\nTotal: ${lastResult.totalAttempts} gather/fish attempt${lastResult.totalAttempts === 1 ? "" : "s"} · ` +
+        `${lastResult.totalEnergy.toLocaleString()} Energy`
+      );
 
       try {
         await navigator.clipboard.writeText(lines.join("\n"));
