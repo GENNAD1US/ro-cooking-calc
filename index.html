@@ -3,18 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RO: The New World - Life Jobs Calculator</title>
+  <title>RO: The New World — Life Jobs Calculator</title>
   <style>
     :root {
-      --bg: #f4f7f1;
+      --bg: #f3f7f0;
       --card: #ffffff;
-      --border: #dce5d5;
+      --border: #dbe5d4;
       --primary: #4f6ef7;
-      --primary-dark: #3b56d4;
-      --accent: #e88b3a;
-      --done: #2e8b57;
-      --text: #27302a;
-      --muted: #68756c;
+      --primary-dark: #3854d1;
+      --done-bg: #e7f6ec;
+      --done-text: #217346;
+      --need-bg: #fff1e5;
+      --need-text: #b85b14;
+      --text: #243028;
+      --muted: #66756b;
     }
 
     * { box-sizing: border-box; }
@@ -24,10 +26,11 @@
       background: var(--bg);
       color: var(--text);
       padding: 16px;
+      line-height: 1.4;
     }
 
     .container {
-      max-width: 960px;
+      max-width: 1080px;
       margin: 0 auto;
     }
 
@@ -36,7 +39,7 @@
     }
     header h1 {
       margin: 0 0 4px;
-      font-size: 1.5rem;
+      font-size: 1.55rem;
     }
     header p {
       margin: 0;
@@ -46,11 +49,11 @@
 
     .grid {
       display: grid;
-      grid-template-columns: 1fr 1.2fr;
+      grid-template-columns: 1.05fr 1.15fr;
       gap: 16px;
       align-items: start;
     }
-    @media (max-width: 760px) {
+    @media (max-width: 820px) {
       .grid { grid-template-columns: 1fr; }
     }
 
@@ -59,7 +62,7 @@
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 16px;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
       margin-bottom: 16px;
     }
 
@@ -70,23 +73,55 @@
       justify-content: space-between;
       align-items: center;
       gap: 8px;
+      flex-wrap: wrap;
     }
 
     input[type="text"], input[type="number"] {
       border: 1px solid var(--border);
       border-radius: 8px;
       padding: 7px 10px;
-      font-size: 0.95rem;
+      font-size: 0.93rem;
       color: var(--text);
       background: #fbfcfa;
     }
     input[type="text"] {
       width: 100%;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
     input[type="number"] {
-      width: 72px;
+      width: 68px;
       text-align: center;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: #f7faf5;
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .recipe-list {
+      max-height: 70vh;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    @media (max-width: 820px) {
+      .recipe-list { max-height: none; }
     }
 
     .recipe-row {
@@ -94,17 +129,19 @@
       justify-content: space-between;
       align-items: center;
       gap: 10px;
-      padding: 10px 0;
+      padding: 10px 6px;
       border-top: 1px solid #eef2ea;
+      border-radius: 8px;
     }
     .recipe-row:first-of-type { border-top: none; }
+    .recipe-row.has-qty { background: #f6f8ff; }
 
-    .item-name { font-weight: 600; font-size: 0.96rem; }
-    .item-meta { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
+    .item-name { font-weight: 600; font-size: 0.95rem; }
+    .item-meta { font-size: 0.79rem; color: var(--muted); margin-top: 2px; }
 
     .badge {
       display: inline-block;
-      font-size: 0.72rem;
+      font-size: 0.71rem;
       font-weight: 600;
       padding: 2px 7px;
       border-radius: 999px;
@@ -115,12 +152,15 @@
     .badge.Cooking { background: #fff1e6; color: #b85d19; }
     .badge.Fishing { background: #e6f4ff; color: #1b6ca8; }
     .badge.Gathering { background: #e7f6ec; color: #257347; }
+    .badge.Batch { background: #f3e8ff; color: #7c3aed; }
 
     .stepper {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
+      flex-shrink: 0;
     }
+
     .btn {
       border: none;
       border-radius: 8px;
@@ -128,43 +168,77 @@
       color: #fff;
       font-weight: 700;
       cursor: pointer;
-      padding: 6px 11px;
-      font-size: 0.95rem;
+      padding: 6px 10px;
+      font-size: 0.92rem;
     }
     .btn:hover { background: var(--primary-dark); }
     .btn-ghost {
       background: #eef2ea;
       color: var(--text);
-      font-size: 0.8rem;
+      font-size: 0.79rem;
       font-weight: 600;
       padding: 5px 10px;
     }
     .btn-ghost:hover { background: #dfe7d8; }
 
+    .btn-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .queue-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #eef2ff;
+      color: #2f43a8;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+    .chip button {
+      border: none;
+      background: transparent;
+      color: #2f43a8;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 0 2px;
+      font-size: 0.9rem;
+      line-height: 1;
+    }
+
     .summary-bar {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 10px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
     .stat-box {
       background: #f8faf6;
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 10px;
+      padding: 10px 8px;
       text-align: center;
     }
-    .stat-label { font-size: 0.75rem; color: var(--muted); }
+    .stat-label { font-size: 0.74rem; color: var(--muted); }
     .stat-value { font-size: 1.25rem; font-weight: 700; margin-top: 2px; color: var(--primary-dark); }
 
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.9rem;
+      font-size: 0.89rem;
     }
     th {
       text-align: left;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       color: var(--muted);
       padding: 6px 4px;
       border-bottom: 1px solid var(--border);
@@ -175,19 +249,20 @@
       vertical-align: middle;
     }
     .num { text-align: right; font-variant-numeric: tabular-nums; }
+
     .need-pill {
       display: inline-block;
-      min-width: 44px;
+      min-width: 46px;
       text-align: center;
       padding: 3px 8px;
       border-radius: 8px;
       font-weight: 700;
-      background: #fff1e6;
-      color: #b85d19;
+      background: var(--need-bg);
+      color: var(--need-text);
     }
     .need-pill.done {
-      background: #e7f6ec;
-      color: var(--done);
+      background: var(--done-bg);
+      color: var(--done-text);
     }
 
     .settings-row {
@@ -195,47 +270,62 @@
       justify-content: space-between;
       align-items: center;
       gap: 10px;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       color: var(--muted);
-      margin-top: 10px;
       padding-top: 10px;
       border-top: 1px dashed var(--border);
     }
     .empty {
       color: var(--muted);
-      font-size: 0.9rem;
-      padding: 12px 0;
+      font-size: 0.89rem;
+      padding: 10px 0;
     }
   </style>
 </head>
 <body>
   <div class="container">
     <header>
-      <h1>RO: The New World — Crafting Calculator</h1>
-      <p>Pick what you want to craft, enter what is already in your bag, and get your exact material & Energy list.</p>
+      <h1>RO: The New World — Life Jobs Calculator</h1>
+      <p>Select the food or tonics you want to craft, enter what you already own, and see your exact materials & Energy.</p>
     </header>
 
     <div class="grid">
-      <!-- LEFT PANEL: RECIPES TO CRAFT -->
+      <!-- LEFT PANEL: RECIPES -->
       <section class="card">
         <h2>
           <span>1. Choose Recipes</span>
-          <button class="btn btn-ghost" id="clearQueueBtn">Clear</button>
+          <button class="btn btn-ghost" id="clearQueueBtn">Clear All</button>
         </h2>
-        <input type="text" id="searchInput" placeholder="Search recipes (e.g. Berserk, ATK)..." />
-        <div id="recipeList"></div>
+
+        <input type="text" id="searchInput" placeholder="Search name or stat (e.g. CRIT, ATK, INT, HP)..." />
+
+        <div class="tabs" id="categoryTabs">
+          <button class="tab-btn active" data-cat="All">All</button>
+          <button class="tab-btn" data-cat="Tonic">Tonics</button>
+          <button class="tab-btn" data-cat="Food">Buff Food</button>
+          <button class="tab-btn" data-cat="Recovery">HP / SP Food</button>
+          <button class="tab-btn" data-cat="Selected">Selected (<span id="selectedCount">0</span>)</button>
+        </div>
+
+        <div class="recipe-list" id="recipeList"></div>
       </section>
 
-      <!-- RIGHT PANEL: RESULTS -->
+      <!-- RIGHT PANEL: SUMMARY & MATERIALS -->
       <div>
         <section class="card">
           <h2>
-            <span>2. Total Energy Needed</span>
-            <button class="btn btn-ghost" id="resetBagBtn">Reset Bag</button>
+            <span>2. Energy & Queue Summary</span>
+            <div class="btn-row">
+              <button class="btn btn-ghost" id="copyListBtn">Copy List</button>
+              <button class="btn btn-ghost" id="resetBagBtn">Reset Bag</button>
+            </div>
           </h2>
+
+          <div class="queue-chips" id="queueChips"></div>
+
           <div class="summary-bar">
             <div class="stat-box">
-              <div class="stat-label">Crafting</div>
+              <div class="stat-label">Crafting Energy</div>
               <div class="stat-value" id="craftEnergyVal">0</div>
             </div>
             <div class="stat-box">
@@ -250,12 +340,12 @@
 
           <div class="settings-row">
             <label for="yieldInput">Avg raw items per 10-Energy gather/fish:</label>
-            <input type="number" id="yieldInput" min="1" step="0.5" value="1" />
+            <input type="number" id="yieldInput" min="0.5" step="0.5" value="1" />
           </div>
         </section>
 
         <section class="card">
-          <h2>3. Intermediate Materials (Craft First)</h2>
+          <h2>3. Intermediate Materials (Craft First — 0 Energy)</h2>
           <div id="stepMaterials"></div>
         </section>
 
@@ -269,44 +359,303 @@
 
   <script>
     /* ============================================================
-       RECIPE DATABASE — Add new recipes & materials right here!
+       RECIPE DATABASE — Add future Lv.30+ recipes & materials here!
+       Template for a new final recipe:
+         my_new_dish: {
+           name: "My New Dish",
+           job: "Cooking",         // "Cooking" or "Alchemy"
+           category: "Food",       // "Tonic", "Food", or "Recovery"
+           level: 30,
+           effect: "ATK +100 for 30 min",
+           energy: 1,
+           output: 1,              // items produced per craft
+           craftableFinal: true,
+           ingredients: { grilled_squid: 2, grape_juice: 2 }
+         },
        ============================================================ */
     const ITEMS = {
-      // --- FINAL RECIPES (craftableFinal: true shows in Panel 1) ---
+      // ==================== ALCHEMY TONICS ====================
       berserk_fish_oil_tonic: {
         name: "Berserk Fish Oil Tonic",
         job: "Alchemy",
+        category: "Tonic",
         level: 18,
         effect: "ATK +50 for 30 min",
         energy: 1,
+        output: 1,
         craftableFinal: true,
         ingredients: {
           premium_pigment: 3,
           spore_extract: 1
         }
       },
+      advanced_seafood_tonic: {
+        name: "Advanced Seafood Tonic",
+        job: "Alchemy",
+        category: "Tonic",
+        level: 19,
+        effect: "P.DEF +24 for 30 min",
+        energy: 1,
+        output: 1,
+        craftableFinal: true,
+        ingredients: {
+          premium_pigment: 1,
+          spore_extract: 3
+        }
+      },
+      premium_sashimi_tonic: {
+        name: "Premium Sashimi Tonic",
+        job: "Alchemy",
+        category: "Tonic",
+        level: 23,
+        effect: "CRIT Rate +10 for 30 min",
+        energy: 1,
+        output: 1,
+        craftableFinal: true,
+        ingredients: {
+          abyssal_essence: 2,
+          essence_concentrate: 2
+        }
+      },
+      supreme_luk_tonic: {
+        name: "Supreme LUK Tonic",
+        job: "Alchemy",
+        category: "Tonic",
+        level: 28,
+        effect: "LUK +10, CRIT +3 for 30 min",
+        energy: 1,
+        output: 1,
+        craftableFinal: true,
+        ingredients: {
+          grilled_squid: 2,
+          illusion_flower: 2
+        }
+      },
+      supreme_int_tonic: {
+        name: "Supreme INT Tonic",
+        job: "Alchemy",
+        category: "Tonic",
+        level: 29,
+        effect: "INT +10, M.DMG +3% for 30 min",
+        energy: 1,
+        output: 1,
+        craftableFinal: true,
+        ingredients: {
+          grilled_squid: 3,
+          illusion_flower: 1
+        }
+      },
+      supreme_dex_tonic: {
+        name: "Supreme DEX Tonic",
+        job: "Alchemy",
+        category: "Tonic",
+        level: 29,
+        effect: "DEX +10, Ranged P.DMG +3% for 30 min",
+        energy: 1,
+        output: 1,
+        craftableFinal: true,
+        ingredients: {
+          grilled_squid: 1,
+          illusion_flower: 3
+        }
+      },
 
-      // --- INTERMEDIATE MATERIALS ---
+      // ==================== COOKING BUFF FOOD ====================
+      fresh_fish_dish: {
+        name: "Fresh Fish Dish",
+        job: "Cooking",
+        category: "Food",
+        level: 18,
+        effect: "MATK +50 for 30 min",
+        energy: 1,
+        output: 1,
+        craftableFinal: true,
+        ingredients: {
+          premium_pigment: 3,
+          concentrated_juice: 1
+        }
+      },
+      fresh_assorted_seafood: {
+        name: "Fresh Assorted Seafood",
+        job: "Cooking",
+        category: "Food",
+        level: 19,
+        effect: "M.DEF +12 for 30 min",
+        energy: 1,
+        output: 1,
+        craftableFinal: true,
+        ingredients: {
+          premium_pigment: 1,
+          concentrated_juice: 3
+        }
+      },
+      premium_assorted_seafood: {
+        name: "Premium Assorted Seafood",
+        job: "Cooking",
+        category: "Food",
+        level: 23,
+        effect: "CRIT RES +10 for 30 min",
+        energy: 1,
+        output: 1,
+        craftableFinal: true,
+        ingredients: {
+          abyssal_essence: 2,
+          fishbone_powder: 2
+        }
+      },
+      supreme_vit_dish: {
+        name: "Supreme VIT Dish",
+        job: "Cooking",
+        category: "Food",
+        level: 28,
+        effect: "VIT +10, Max HP +1000 for 30 min",
+        energy: 1,
+        output: 1,
+        craftableFinal: true,
+        ingredients: {
+          grilled_squid: 2,
+          grape_juice: 2
+        }
+      },
+      supreme_str_dish: {
+        name: "Supreme STR Dish",
+        job: "Cooking",
+        category: "Food",
+        level: 29,
+        effect: "STR +10, Melee P.DMG +3% for 30 min",
+        energy: 1,
+        output: 1,
+        craftableFinal: true,
+        ingredients: {
+          grilled_squid: 3,
+          grape_juice: 1
+        }
+      },
+      supreme_steamed_scorpion: {
+        name: "Supreme Steamed Scorpion",
+        job: "Cooking",
+        category: "Food",
+        level: 29,
+        effect: "AGI +10, ASPD +3% for 30 min",
+        energy: 1,
+        output: 1,
+        craftableFinal: true,
+        ingredients: {
+          grilled_squid: 1,
+          grape_juice: 3
+        }
+      },
+
+      // ==================== HP / SP RECOVERY FOOD ====================
+      grape_wine: {
+        name: "Grape Wine",
+        job: "Cooking",
+        category: "Recovery",
+        level: 25,
+        effect: "Lv.90 HP: 1000 HP/sec for 10s",
+        energy: 2,
+        output: 3,
+        craftableFinal: true,
+        ingredients: {
+          grape: 2
+        }
+      },
+      squid_tentacle_soup: {
+        name: "Squid Tentacle Soup",
+        job: "Cooking",
+        category: "Recovery",
+        level: 26,
+        effect: "Lv.90 SP: 45 SP/sec for 10s",
+        energy: 2,
+        output: 3,
+        craftableFinal: true,
+        ingredients: {
+          squid: 2
+        }
+      },
+
+      // ==================== INTERMEDIATE MATERIALS ====================
+      concentrated_juice: {
+        name: "Concentrated Juice",
+        job: "Cooking",
+        level: 17,
+        energy: 0,
+        output: 1,
+        ingredients: { cherry: 4 }
+      },
       premium_pigment: {
         name: "Premium Pigment",
         job: "Cooking",
         level: 17,
         energy: 0,
-        ingredients: {
-          purple_crab: 4
-        }
+        output: 1,
+        ingredients: { purple_crab: 4 }
       },
       spore_extract: {
         name: "Spore Extract",
         job: "Alchemy",
         level: 17,
         energy: 0,
-        ingredients: {
-          white_herb: 4
-        }
+        output: 1,
+        ingredients: { white_herb: 4 }
+      },
+      abyssal_essence: {
+        name: "Abyssal Essence",
+        job: "Cooking",
+        level: 22,
+        energy: 0,
+        output: 1,
+        ingredients: { marlin: 4 }
+      },
+      essence_concentrate: {
+        name: "Essence Concentrate",
+        job: "Alchemy",
+        level: 22,
+        energy: 0,
+        output: 1,
+        ingredients: { red_herb: 4 }
+      },
+      fishbone_powder: {
+        name: "Fishbone Powder",
+        job: "Cooking",
+        level: 22,
+        energy: 0,
+        output: 1,
+        ingredients: { cucumber: 4 }
+      },
+      grape_juice: {
+        name: "Grape Juice",
+        job: "Cooking",
+        level: 27,
+        energy: 0,
+        output: 1,
+        ingredients: { grape: 4 }
+      },
+      grilled_squid: {
+        name: "Grilled Squid",
+        job: "Cooking",
+        level: 27,
+        energy: 0,
+        output: 1,
+        ingredients: { squid: 4 }
+      },
+      illusion_flower: {
+        name: "Illusion Flower",
+        job: "Alchemy",
+        level: 27,
+        energy: 0,
+        output: 1,
+        ingredients: { shining_plant: 4 }
       },
 
-      // --- RAW MATERIALS (no 'ingredients' property) ---
+      // ==================== RAW MATERIALS ====================
+      cherry: {
+        name: "Cherry",
+        job: "Gathering",
+        level: 15,
+        energy: 10,
+        note: "Byproducts: Concentrated Juice, Hinalle"
+      },
       purple_crab: {
         name: "Purple Crab",
         job: "Fishing",
@@ -320,28 +669,72 @@
         level: 16,
         energy: 10,
         note: "Byproducts: Spore Extract, Hinalle"
+      },
+      cucumber: {
+        name: "Cucumber",
+        job: "Gathering",
+        level: 20,
+        energy: 10,
+        note: "Byproducts: Fishbone Powder, Hinalle"
+      },
+      marlin: {
+        name: "Marlin",
+        job: "Fishing",
+        level: 21,
+        energy: 10,
+        note: "Byproducts: Abyssal Essence, Deepsea Aster"
+      },
+      red_herb: {
+        name: "Red Herb",
+        job: "Gathering",
+        level: 21,
+        energy: 10,
+        note: "Byproducts: Essence Concentrate, Hinalle"
+      },
+      grape: {
+        name: "Grape",
+        job: "Gathering",
+        level: 25,
+        energy: 10,
+        note: "Byproducts: Grape Juice, Hinalle"
+      },
+      squid: {
+        name: "Squid",
+        job: "Fishing",
+        level: 26,
+        energy: 10,
+        note: "Byproducts: Grilled Squid, Deepsea Aster"
+      },
+      shining_plant: {
+        name: "Shining Plant",
+        job: "Gathering",
+        level: 26,
+        energy: 10,
+        note: "Byproducts: Illusion Flower, Hinalle"
       }
     };
 
     /* ============================================================
-       APP STATE (Saved automatically in each friend's browser)
+       APP STATE (Saved locally per user's browser)
        ============================================================ */
-    const STORAGE_KEY = "ro_tnw_calc_v1";
+    const STORAGE_KEY = "ro_tnw_calc_v2";
     const defaultState = {
-      queue: { berserk_fish_oil_tonic: 1 },
+      queue: {},
       owned: {},
       yieldPerAction: 1
     };
 
     let state = loadState();
+    let activeCategory = "All";
     let currentLayoutKey = "";
+    let lastResult = null;
 
     function loadState() {
       try {
         const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-        return saved ? { ...defaultState, ...saved } : structuredClone(defaultState);
+        return saved ? { ...defaultState, ...saved } : { queue: {}, owned: {}, yieldPerAction: 1 };
       } catch {
-        return structuredClone(defaultState);
+        return { queue: {}, owned: {}, yieldPerAction: 1 };
       }
     }
 
@@ -350,8 +743,19 @@
     }
 
     /* ============================================================
-       RECURSIVE CRAFTING ENGINE
+       TIER-BY-TIER CRAFTING ENGINE
        ============================================================ */
+    function getItemDepth(id, seen = new Set()) {
+      const item = ITEMS[id];
+      if (!item || !item.ingredients || seen.has(id)) return 0;
+      seen.add(id);
+      let maxSub = 0;
+      for (const subId of Object.keys(item.ingredients)) {
+        maxSub = Math.max(maxSub, getItemDepth(subId, new Set(seen)));
+      }
+      return 1 + maxSub;
+    }
+
     function collectDescendants(itemId, intermediates, raws) {
       const item = ITEMS[itemId];
       if (!item || !item.ingredients) return;
@@ -368,67 +772,87 @@
     }
 
     function calculateAll() {
-      const ownedPool = { ...state.owned };
       const gross = {};
       const net = {};
+      const craftsByItem = {};
       let craftEnergy = 0;
 
-      const intermediates = new Set();
-      const raws = new Set();
+      const queuedFinals = [];
+      const intermediateSet = new Set();
+      const rawSet = new Set();
 
-      function expand(itemId, qty, isRoot) {
-        if (qty <= 0) return;
-        const item = ITEMS[itemId];
-        if (!item) return;
+      // 1. Process root queued recipes
+      for (const [id, rawQty] of Object.entries(state.queue)) {
+        const qty = Math.max(0, Number(rawQty) || 0);
+        const item = ITEMS[id];
+        if (qty <= 0 || !item) continue;
 
-        let needed = qty;
-        if (!isRoot) {
-          gross[itemId] = (gross[itemId] || 0) + qty;
-          const have = Math.max(0, Number(ownedPool[itemId]) || 0);
-          const used = Math.min(have, needed);
-          ownedPool[itemId] = have - used;
-          needed -= used;
-        }
+        const output = item.output || 1;
+        const crafts = Math.ceil(qty / output);
+        const produced = crafts * output;
 
-        if (needed <= 0) return;
+        queuedFinals.push({ id, qty, crafts, produced });
+        craftsByItem[id] = crafts;
+        craftEnergy += crafts * (item.energy || 0);
 
-        if (!isRoot) {
-          net[itemId] = (net[itemId] || 0) + needed;
-        }
+        collectDescendants(id, intermediateSet, rawSet);
 
         if (item.ingredients) {
-          craftEnergy += needed * (item.energy || 0);
           for (const [subId, subQty] of Object.entries(item.ingredients)) {
-            expand(subId, needed * subQty, false);
+            gross[subId] = (gross[subId] || 0) + crafts * subQty;
           }
         }
       }
 
-      for (const [id, qty] of Object.entries(state.queue)) {
-        const count = Math.max(0, Number(qty) || 0);
-        if (count > 0 && ITEMS[id]) {
-          collectDescendants(id, intermediates, raws);
-          expand(id, count, true);
+      // 2. Process intermediates from highest tier downward
+      const intermediates = [...intermediateSet].sort((a, b) => getItemDepth(b) - getItemDepth(a));
+      for (const id of intermediates) {
+        const item = ITEMS[id];
+        const needed = gross[id] || 0;
+        const have = Math.max(0, Number(state.owned[id]) || 0);
+        const stillNeed = Math.max(0, needed - have);
+        net[id] = stillNeed;
+
+        if (stillNeed > 0 && item.ingredients) {
+          const output = item.output || 1;
+          const crafts = Math.ceil(stillNeed / output);
+          craftsByItem[id] = crafts;
+          craftEnergy += crafts * (item.energy || 0);
+          for (const [subId, subQty] of Object.entries(item.ingredients)) {
+            gross[subId] = (gross[subId] || 0) + crafts * subQty;
+          }
         }
       }
 
-      let gatherEnergy = 0;
+      // 3. Process raw materials
+      const raws = [...rawSet].sort((a, b) => {
+        const jobCmp = ITEMS[a].job.localeCompare(ITEMS[b].job);
+        return jobCmp !== 0 ? jobCmp : ITEMS[a].level - ITEMS[b].level;
+      });
+
       const yieldVal = Math.max(0.1, Number(state.yieldPerAction) || 1);
       const rawStats = {};
+      let gatherEnergy = 0;
 
-      for (const rawId of raws) {
-        const stillNeed = net[rawId] || 0;
+      for (const id of raws) {
+        const needed = gross[id] || 0;
+        const have = Math.max(0, Number(state.owned[id]) || 0);
+        const stillNeed = Math.max(0, needed - have);
+        net[id] = stillNeed;
+
         const actions = stillNeed > 0 ? Math.ceil(stillNeed / yieldVal) : 0;
-        const energy = actions * (ITEMS[rawId].energy || 0);
+        const energy = actions * (ITEMS[id].energy || 0);
         gatherEnergy += energy;
-        rawStats[rawId] = { actions, energy };
+        rawStats[id] = { actions, energy };
       }
 
       return {
-        intermediates: [...intermediates],
-        raws: [...raws],
+        queuedFinals,
+        intermediates,
+        raws,
         gross,
         net,
+        craftsByItem,
         rawStats,
         craftEnergy,
         gatherEnergy,
@@ -439,39 +863,55 @@
     /* ============================================================
        UI RENDERING
        ============================================================ */
+    function updateSelectedCount() {
+      const count = Object.values(state.queue).filter(v => Number(v) > 0).length;
+      document.getElementById("selectedCount").textContent = count;
+    }
+
     function renderRecipeList() {
       const query = document.getElementById("searchInput").value.trim().toLowerCase();
       const listEl = document.getElementById("recipeList");
       listEl.innerHTML = "";
 
       const finals = Object.entries(ITEMS).filter(([, item]) => item.craftableFinal);
-      const filtered = finals.filter(([, item]) =>
-        item.name.toLowerCase().includes(query) ||
-        (item.effect || "").toLowerCase().includes(query) ||
-        item.job.toLowerCase().includes(query)
-      );
+      const filtered = finals.filter(([id, item]) => {
+        const qty = Number(state.queue[id]) || 0;
+        if (activeCategory === "Selected" && qty <= 0) return false;
+        if (activeCategory !== "All" && activeCategory !== "Selected" && item.category !== activeCategory) {
+          return false;
+        }
+        if (!query) return true;
+        return (
+          item.name.toLowerCase().includes(query) ||
+          (item.effect || "").toLowerCase().includes(query) ||
+          item.job.toLowerCase().includes(query)
+        );
+      });
 
       if (filtered.length === 0) {
-        listEl.innerHTML = `<div class="empty">No matching recipes found.</div>`;
+        listEl.innerHTML = `<div class="empty">No matching recipes in this view.</div>`;
+        updateSelectedCount();
         return;
       }
 
       for (const [id, item] of filtered) {
-        const qty = state.queue[id] || 0;
+        const qty = Number(state.queue[id]) || 0;
+        const stepSize = item.output || 1;
         const row = document.createElement("div");
-        row.className = "recipe-row";
+        row.className = `recipe-row ${qty > 0 ? "has-qty" : ""}`;
         row.innerHTML = `
           <div>
             <div class="item-name">${item.name}</div>
             <div class="item-meta">
               <span class="badge ${item.job}">${item.job} Lv.${item.level}</span>
-              ${item.effect ? item.effect : ""}
+              ${stepSize > 1 ? `<span class="badge Batch">×${stepSize} / craft</span>` : ""}
+              ${item.effect || ""}
             </div>
           </div>
           <div class="stepper">
-            <button class="btn" data-step="-1" data-id="${id}">−</button>
-            <input type="number" min="0" value="${qty}" data-qty="${id}" />
-            <button class="btn" data-step="1" data-id="${id}">+</button>
+            <button class="btn" data-step="-${stepSize}" data-id="${id}" title="Subtract ${stepSize}">−</button>
+            <input type="number" min="0" value="${qty}" data-qty="${id}" aria-label="${item.name} quantity" />
+            <button class="btn" data-step="${stepSize}" data-id="${id}" title="Add ${stepSize}">+</button>
           </div>
         `;
         listEl.appendChild(row);
@@ -481,18 +921,61 @@
         btn.addEventListener("click", () => {
           const id = btn.dataset.id;
           const delta = Number(btn.dataset.step);
-          state.queue[id] = Math.max(0, (Number(state.queue[id]) || 0) + delta);
-          listEl.querySelector(`input[data-qty="${id}"]`).value = state.queue[id];
+          const next = Math.max(0, (Number(state.queue[id]) || 0) + delta);
+          if (next === 0) delete state.queue[id];
+          else state.queue[id] = next;
+
+          const inp = listEl.querySelector(`input[data-qty="${id}"]`);
+          if (inp) inp.value = next;
+          btn.closest(".recipe-row").classList.toggle("has-qty", next > 0);
+
           saveState();
+          updateSelectedCount();
           renderResults();
+          if (activeCategory === "Selected" && next === 0) renderRecipeList();
         });
       });
 
       listEl.querySelectorAll("input[data-qty]").forEach(inp => {
         inp.addEventListener("input", () => {
           const id = inp.dataset.qty;
-          state.queue[id] = Math.max(0, parseInt(inp.value, 10) || 0);
+          const next = Math.max(0, parseInt(inp.value, 10) || 0);
+          if (next === 0) delete state.queue[id];
+          else state.queue[id] = next;
+
+          inp.closest(".recipe-row").classList.toggle("has-qty", next > 0);
           saveState();
+          updateSelectedCount();
+          renderResults();
+        });
+      });
+
+      updateSelectedCount();
+    }
+
+    function renderQueueChips(queuedFinals) {
+      const chipsEl = document.getElementById("queueChips");
+      if (queuedFinals.length === 0) {
+        chipsEl.innerHTML = `<div class="empty" style="padding: 2px 0;">Pick any recipe on the left to start calculating.</div>`;
+        return;
+      }
+
+      chipsEl.innerHTML = queuedFinals.map(({ id, qty, crafts, produced }) => {
+        const item = ITEMS[id];
+        const batchNote = item.output > 1 ? ` (${crafts} craft${crafts > 1 ? "s" : ""} → ${produced})` : "";
+        return `
+          <span class="chip">
+            ${qty}× ${item.name}${batchNote}
+            <button data-remove="${id}" title="Remove">×</button>
+          </span>
+        `;
+      }).join("");
+
+      chipsEl.querySelectorAll("button[data-remove]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          delete state.queue[btn.dataset.remove];
+          saveState();
+          renderRecipeList();
           renderResults();
         });
       });
@@ -500,23 +983,28 @@
 
     function buildMaterialTable(ids, isRaw) {
       if (ids.length === 0) {
-        return `<div class="empty">Select at least 1 recipe to see materials.</div>`;
+        return `<div class="empty">${isRaw ? "No raw materials needed yet." : "No intermediate crafting needed for the selected recipes."}</div>`;
       }
+
       const rows = ids.map(id => {
         const item = ITEMS[id];
         const owned = state.owned[id] || 0;
+        const subText = item.note
+          ? item.note
+          : (item.energy ? `${item.energy} Energy each` : "No Energy required");
+
         return `
           <tr>
             <td>
               <div class="item-name">${item.name}</div>
               <div class="item-meta">
-                <span class="badge ${item.job}">${item.job}</span>
-                ${item.note ? item.note : (item.energy ? `${item.energy} Energy each` : "No Energy required")}
+                <span class="badge ${item.job}">${item.job} Lv.${item.level}</span>
+                ${subText}
               </div>
             </td>
             <td class="num" id="gross-${id}">0</td>
             <td class="num">
-              <input type="number" min="0" value="${owned}" data-owned="${id}" />
+              <input type="number" min="0" value="${owned}" data-owned="${id}" aria-label="${item.name} in bag" />
             </td>
             <td class="num">
               <span class="need-pill" id="net-${id}">0</span>
@@ -543,8 +1031,10 @@
 
     function renderResults() {
       const res = calculateAll();
+      lastResult = res;
 
-      // Only rebuild tables when the active item list changes (prevents losing cursor focus while typing)
+      renderQueueChips(res.queuedFinals);
+
       const layoutKey = res.intermediates.join(",") + "|" + res.raws.join(",");
       if (layoutKey !== currentLayoutKey) {
         currentLayoutKey = layoutKey;
@@ -561,7 +1051,6 @@
         });
       }
 
-      // Update live numbers in place
       document.getElementById("craftEnergyVal").textContent = res.craftEnergy.toLocaleString();
       document.getElementById("gatherEnergyVal").textContent = res.gatherEnergy.toLocaleString();
       document.getElementById("totalEnergyVal").textContent = res.totalEnergy.toLocaleString();
@@ -584,8 +1073,18 @@
       }
     }
 
-    // Controls
+    /* ============================================================
+       CONTROLS & COPY LIST
+       ============================================================ */
     document.getElementById("searchInput").addEventListener("input", renderRecipeList);
+
+    document.getElementById("categoryTabs").addEventListener("click", e => {
+      const btn = e.target.closest(".tab-btn");
+      if (!btn) return;
+      activeCategory = btn.dataset.cat;
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b === btn));
+      renderRecipeList();
+    });
 
     const yieldInput = document.getElementById("yieldInput");
     yieldInput.value = state.yieldPerAction;
@@ -609,7 +1108,45 @@
       renderResults();
     });
 
-    // Initial boot
+    document.getElementById("copyListBtn").addEventListener("click", async () => {
+      const btn = document.getElementById("copyListBtn");
+      if (!lastResult || lastResult.queuedFinals.length === 0) return;
+
+      const lines = ["RO: The New World — Crafting List"];
+      lines.push("Craft:");
+      for (const { id, produced } of lastResult.queuedFinals) {
+        lines.push(`- ${produced}x ${ITEMS[id].name}`);
+      }
+
+      const needInter = lastResult.intermediates.filter(id => (lastResult.net[id] || 0) > 0);
+      if (needInter.length > 0) {
+        lines.push("\nCraft Intermediates (0 Energy):");
+        for (const id of needInter) {
+          lines.push(`- ${lastResult.net[id]}x ${ITEMS[id].name} (${ITEMS[id].job})`);
+        }
+      }
+
+      const needRaw = lastResult.raws.filter(id => (lastResult.net[id] || 0) > 0);
+      if (needRaw.length > 0) {
+        lines.push("\nFarm Raw Materials:");
+        for (const id of needRaw) {
+          const st = lastResult.rawStats[id];
+          lines.push(`- ${lastResult.net[id]}x ${ITEMS[id].name} (${ITEMS[id].job}, ~${st.energy} Energy)`);
+        }
+      }
+
+      lines.push(`\nTotal Energy: ${lastResult.totalEnergy.toLocaleString()}`);
+
+      try {
+        await navigator.clipboard.writeText(lines.join("\n"));
+        btn.textContent = "Copied!";
+        setTimeout(() => { btn.textContent = "Copy List"; }, 1500);
+      } catch {
+        alert(lines.join("\n"));
+      }
+    });
+
+    // Boot
     renderRecipeList();
     renderResults();
   </script>
